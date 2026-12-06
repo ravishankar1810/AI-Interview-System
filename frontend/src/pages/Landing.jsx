@@ -1,35 +1,69 @@
-import React from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Bot, ChevronRight, ShieldCheck, ChevronDown } from 'lucide-react';
-import SmokeBackground from '../components/SmokeBackground'; 
-// import { Bot, ChevronRight, ShieldCheck, ChevronDown } from 'lucide-react';
+import SmokeBackground from '../components/SmokeBackground';
 
-// 🔥 FIX 1: Accept user and onStartInterview as props
-const Landing = ({ user, onStartInterview, onLogout, onGoToHistory }) => {  
-  // 🔥 FIX 2: Removed useNavigate() since we are using state-based routing in App.jsx
+const Landing = ({ user, onStartInterview, onLogout, onGoToHistory }) => {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const dropdownRef = useRef(null);
+
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   return (
     <div className="min-h-screen bg-slate-950 text-white overflow-hidden relative flex flex-col">
       <SmokeBackground />
       <div className="absolute inset-0 bg-gradient-to-b from-slate-950/80 via-transparent to-slate-950/80 pointer-events-none z-0" />
 
-      <nav className="relative z-10 flex justify-between items-center p-6 max-w-7xl mx-auto w-full">
+      <nav className="relative z-50 flex justify-between items-center p-6 max-w-7xl mx-auto w-full">
         <div className="text-2xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-neon to-primary flex items-center gap-2">
           <Bot className="text-neon" /> AIInterview.Pro
         </div>
         {user && (
-          <div className="relative group z-50">
-            <div className="px-5 py-2 rounded-full border border-slate-700 text-sm bg-slate-900/50 backdrop-blur-md cursor-pointer flex items-center gap-2 transition-colors hover:bg-slate-800">
-              {user.name} <ChevronDown size={14} />
-            </div>
-            <div className="absolute right-0 mt-2 w-48 bg-slate-800 border border-slate-700 rounded-xl shadow-2xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 transform translate-y-2 group-hover:translate-y-0">
-              <button onClick={onGoToHistory} className="w-full text-left px-4 py-3 text-sm text-slate-300 hover:bg-slate-700 hover:text-white rounded-t-xl transition-colors">
-                User History
-              </button>
-              <button onClick={onLogout} className="w-full text-left px-4 py-3 text-sm text-red-400 hover:bg-slate-700 hover:text-red-300 rounded-b-xl transition-colors border-t border-slate-700">
-                Log Out
-              </button>
-            </div>
+          <div className="relative" ref={dropdownRef}>
+            <button
+              type="button"
+              onClick={() => setMenuOpen((prev) => !prev)}
+              className="px-5 py-2 rounded-full border border-slate-700 text-sm bg-slate-900/50 backdrop-blur-md cursor-pointer flex items-center gap-2 transition-colors hover:bg-slate-800"
+            >
+              {user.name}
+              <ChevronDown
+                size={14}
+                className={`transition-transform duration-200 ${menuOpen ? 'rotate-180' : ''}`}
+              />
+            </button>
+
+            {menuOpen && (
+              <div className="absolute right-0 mt-2 w-48 bg-slate-800 border border-slate-700 rounded-xl shadow-2xl z-50 overflow-hidden">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onGoToHistory();
+                  }}
+                  className="w-full text-left px-4 py-3 text-sm text-slate-300 hover:bg-slate-700 hover:text-white transition-colors"
+                >
+                  User History
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onLogout();
+                  }}
+                  className="w-full text-left px-4 py-3 text-sm text-red-400 hover:bg-slate-700 hover:text-red-300 transition-colors border-t border-slate-700"
+                >
+                  Log Out
+                </button>
+              </div>
+            )}
           </div>
         )}
       </nav>
